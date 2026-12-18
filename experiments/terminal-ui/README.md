@@ -1,32 +1,41 @@
 # Terminal UI spike
 
-OpenTUI Core dashboard with fictional agents, tickets, activity and detail data. It has no connection to agents, repositories or GitHub. The confirmation dialog records only a local demo decision and sends no request.
+OpenTUI Core dashboard with fictional agents, tickets, activity, model capability catalogs and usage data. It has no connection to agents, provider accounts, repositories or GitHub. The configuration modal applies only local demo defaults to hypothetical future runs; a per-agent edit pins that agent's provider/model/effort tuple, while agents without overrides follow global defaults. Pinned historical ticket snapshots are not changed.
 
 ## Run
 
-Requirements: Node.js 26.4.0 or newer and a compatible interactive terminal. The experiment was run with Node.js 26.15.1 on Linux x64 in the workspace PTY (80×24). Dependencies are exact-pinned in `package.json` and `package-lock.json`.
+Requires Node.js >=26.4.0 and a compatible interactive terminal. Validated with Node.js v26.15.1, Linux x64, OpenTUI Core 0.9.19. Exact dependency versions and the npm lockfile are stored in this experiment.
 
 ```sh
 nvm use 26.15.1
 npm ci
+npm run typecheck
+npm run test:state
 npm start
 ```
 
-Keys: Up/Down selects a ticket; Enter opens the confirmation dialog; Enter confirms the local demo choice; Esc cancels it; T switches the header accent; Q or Esc outside the dialog exits. Ctrl-C also exits.
+Keys: Tab / Shift+Tab move focus, arrows select items or scroll the focused content, Enter opens/applies the focused selection, Esc cancels or returns, P/M/R open provider/model/reasoning catalogs, U opens/collapses usage, T changes theme, Q exits. Model and effort options come from the selected mock provider catalog and are not a universal list.
 
-## Observed validation
+## Evidence
 
-Run on 2026-12-18 using Node.js v26.15.1, Linux x64, interactive workspace PTY (80 columns × 24 rows), `@opentui/core` 0.9.19:
+Observed on 2026-12-18, Node.js v26.15.1, Linux x64, interactive workspace terminal (80×24), `@opentui/core` 0.9.19:
 
 | Check | Result |
 |---|---|
-| Startup and initial render | Passed; native OpenTUI screen rendered in the PTY. Node printed the expected experimental FFI warning. |
-| Selection/navigation | Passed; Down moved the selection from CER-012 to CER-013 and updated ticket details. |
-| Confirmation dialog | Passed; Enter opened a bordered dialog showing the proposed local-only action and `Enter: confirm / Esc: cancel`. |
-| Cancel | Passed; Esc closed the dialog and showed a cancellation message in the footer. |
-| Confirm | Passed; Enter closed the dialog and showed a distinct confirmation message in the footer. No network action exists. |
-| Theme | Passed; T changed the header background from `#17212b` to `#352817`. |
-| Exit | Passed; Q restored the terminal and exited. Ctrl-C also restored the terminal during an earlier run. |
-| Resize | Not tested: the provided PTY interface does not expose a window-size change signal. The layout's behavior during an actual terminal resize remains unverified. |
+| Startup / initial dashboard | Passed; OpenTUI rendered using its native FFI. Node emitted its expected experimental FFI warning. |
+| Focus navigation | Tab and Shift+Tab focus changes and visible focused labels are covered by state checks and PTY input; all eight focus targets still need human review in a terminal emulator. |
+| Selection and ticket details | Arrow selection opened the selected ticket details. Canceling the configuration modal kept the current config; the in-memory model changed from Demo Codex A to Demo Codex B only after Down + Enter. Pinned historical ticket config remains unchanged. |
+| Configuration | Provider/model/effort catalog and global/agent scoping passed state checks. The modal is an actual keyboard selection UI: Enter applies only in-memory demo config and Esc discards it. It performs no provider action. |
+| Theme | Theme tokens are centralized; `T` state transition is covered by the state test and PTY input. Both palettes remain simulated presentation only. |
+| Usage | Expanded summary and detailed usage panel rendered in the controlled PTY. Token values, context-window occupancy, limit bars/reset time, attribution and refresh timestamp are simulated; unavailable context/account values are called out. |
+| Responsive breakpoints | Pure tests cover 140×40 wide, 100×30 two-row, 80×24 compact and below-minimum sizes. |
+| Resize | Controlled Linux `node-pty` resized the running UI through 120×40 (wide), 54×16 (minimum-size notice), and 80×24 (compact). The UI returned to the expanded usage view and exited normally with code 0. State tests verify selected-item/config retention across layout changes. Physical resize behavior across terminal emulators/OSes remains unverified. |
+| Exit | Q exited and restored terminal modes; the controlled resized PTY process exited with code 0. |
 
-This prototype uses OpenTUI's imperative Core API. No Solid package or JSX runtime configuration remains. These checks validate the spike only, not a production interaction model or support matrix.
+The usable minimum is 54 columns × 20 rows. Smaller terminals display a resize notice while preserving focus/selection/configuration state. Wide/two-row layouts show several panes; narrow layouts switch to a focused panel with two rows of tabs. No Solid binding, Solid JSX runtime, or unused Solid config remains.
+
+### Data and limits
+
+Everything rendered as provider usage, provider status, agents, tickets, activity and model capability is demo data. Per-agent/ticket/session attribution is a simulated Cerberus grouping. It does not come from Codex. No real account, quota, refresh timestamp, execution session or model is queried. A model with no context capacity in the demo catalog explicitly reports the context window as unavailable.
+
+See `../../architecture/phase-0-report.md` for the system-level evidence and pending Codex CLI sandbox blocker.

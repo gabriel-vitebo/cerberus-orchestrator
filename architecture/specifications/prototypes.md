@@ -1,21 +1,21 @@
 # Technical Prototype Plan
 
-**Status:** Experiments specified; none executed in this mission.
+**Status:** Phase 0 experiments executed where the local environment allowed; this document distinguishes requirements, source documentation and observed behavior. See the individual experiment reports for exact versions and limitations.
 
-These are validation spikes, not product implementations. Use disposable fixtures, no real GitHub mutations, and no source repository writes by provider runs. Record OS, architecture, Node/OpenTUI/provider versions, commands, raw output references and outcome. Do not install dependencies until the architecture is approved.
+These are validation spikes, not product implementations. Use disposable fixtures, no real GitHub mutations, and no source repository writes by provider runs. Record OS, architecture, Node/OpenTUI/provider versions, commands, raw output references and outcome. This approved Phase 0 TUI spike pins and locks its dependencies; do not add unpinned or production dependencies through the experiment.
 
 ## TUI: OpenTUI
 
 ### Experiment
 
-Build a throwaway terminal screen with dashboard/list/detail panes, resizable split layout, keyboard focus/navigation, confirmation dialog, long text scrolling, narrow terminal reflow, resize handling, custom theme tokens and graceful exit/terminal restoration. Validate the chosen Node runtime and module mode, package native assets, startup and shutdown on target OSes. Compare OpenTUI Core plus one renderer with Ink only if the Node/runtime gate fails.
+Build a throwaway terminal dashboard with Header, Provider, Model, Reasoning Effort, collapsible Provider Usage, Agents, Tickets, Activity, Ticket Details and keyboard help. Use centralized, replaceable design tokens: background `#111318`, panel `#181b23`, header `#222735`, primary `#818cf8`, highlight `#a5b4fc`, neutral border `#424653`, selected item `#303450`, primary text `#d1d5db`, secondary text `#9ca3af`. Support Tab/Shift+Tab focus, panel-specific arrow behavior, Enter/Esc, model/provider/effort pickers, themes, detail scrolling, graceful exit, responsive multi-pane and narrow focused-panel layouts. All contents and capability catalogs are fictional. Validate startup/module mode, exact pinned package installation and terminal restoration. The prototype declares 54×20 as its minimum usable size.
 
 ### Success criteria
 
 - Supported target Node runtime starts without Bun or runtime transpilation beyond the approved build pipeline.
 - Keyboard-only navigation works, focus is visible, resize does not corrupt layout, and confirmation cannot be triggered by ordinary navigation.
 - Themes replace semantic tokens without embedding color literals across components.
-- All panes render and scroll at 80x24 and 120x40, with a usable degraded narrow layout.
+- All panes render and scroll at 80x24 and 120x40, with a usable degraded narrow layout. Record live dimensions tested separately from pure layout/breakpoint tests.
 - Clean exit restores terminal modes; no uncaught native errors after repeated resize/exit.
 - CI can build/run a noninteractive render smoke on each chosen platform.
 
@@ -44,4 +44,4 @@ CLI output schema/session flags may change; login can be interactive or expire; 
 
 ## Exit record
 
-Each experiment report must list blockers, unsupported capability matrix, package/runtime versions, repeat steps, logs with sensitive data removed, explicit decision recommendation and unresolved questions. No prototype result silently converts an open architectural decision into an approved one.
+Each experiment report lists blockers, unsupported capability matrix, package/runtime versions, repeat steps, logs with sensitive data removed, explicit recommendation and unresolved questions. OpenTUI resize was exercised through a controlled node-pty at 80×24, 120×40 and a below-minimum size, but physical resize and other OSes remain unvalidated. Codex CLI read-only execution is blocked before a model turn in the supplied host environment; see the Phase 0 report. No prototype result silently converts an open architectural decision into an approved one.

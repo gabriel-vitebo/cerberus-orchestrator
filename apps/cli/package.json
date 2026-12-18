@@ -1,0 +1,26 @@
+{
+  "name": "@cerberus/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "cerberus": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run src --passWithNoTests",
+    "dev": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@cerberus/contracts": "workspace:*",
+    "@cerberus/core": "workspace:*",
+    "@cerberus/providers": "workspace:*",
+    "@cerberus/storage": "workspace:*",
+    "commander": "14.0.2"
+  },
+  "devDependencies": {
+    "tsx": "4.20.6",
+    "@types/node": "24.10.1"
+  }
+}

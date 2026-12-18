@@ -1,1 +1,8 @@
 node_modules
+dist
+.turbo
+coverage
+.cerberus
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

@@ -1,0 +1,19 @@
+{
+  "name": "cerberus-terminal-ui-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-ffi --import tsx src/index.tsx",
+    "prestart": "node scripts/check-runtime.mjs"
+  },
+  "dependencies": {
+    "@opentui/core": "latest"
+  },
+  "devDependencies": {
+    "tsx": "latest",
+    "typescript": "latest"
+  },
+  "engines": {
+    "node": ">=26.4.0"
+  }
+}

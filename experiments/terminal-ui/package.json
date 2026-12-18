@@ -7,11 +7,11 @@
     "prestart": "node scripts/check-runtime.mjs"
   },
   "dependencies": {
-    "@opentui/core": "latest"
+    "@opentui/core": "0.9.19"
   },
   "devDependencies": {
-    "tsx": "latest",
-    "typescript": "latest"
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
   },
   "engines": {
     "node": ">=26.4.0"

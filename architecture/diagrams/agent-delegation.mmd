@@ -10,13 +10,13 @@ sequenceDiagram
   else valid
     O->>DB: Persist child ticket + curated snapshot + audit event
     O->>U: Dispatch ticket and context hash
-    U-->>O: AgentResult + findings/questions
-    O->>O: Validate schema/evidence and classify decision
+    U-->>O: AgentResult(executionOutcome, evaluation.decision) + evidence
+    O->>O: Validate result; keep execution, evaluation and ticket status separate
     alt changes requested
-      O->>DB: Complete UX ticket; create return ticket to Product
+      O->>DB: If execution succeeded, complete UX ticket; create Product return ticket
       O-->>A: Return ticket with only relevant findings and accepted facts
     else approved
-      O->>DB: Persist result and transition
+      O->>DB: Persist successful result and transition; human gate still needs approval record
       O-->>A: UX result reference and gate progress
     end
   end

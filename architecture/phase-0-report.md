@@ -1,31 +1,48 @@
 # Phase 0 Report
 
-**Date:** 2026-12-18. **Status:** partial technical validation; no production implementation.
+**Date:** 2026-12-18. **Status:** architecture and experimental spikes only; no production implementation.
 
 ## Architecture corrections
 
-Ticket lifecycle status, execution outcome, and agent evaluation decision are independent. A successful UX ticket may be operationally completed while requesting Product changes. Agent approval is evidence/recommendation; human approval is a separate pinned approval record. Orchestrator alone creates tickets and executes GitHub operations.
+The four state records are independent:
 
-GitHub access modes: assisted is MVP default and previews every Issue create/update before human confirmation. Supervised automatic mode may preauthorize named low-risk operation categories, while sensitive changes and scope changes remain human-gated. GitHub Project stays central; Issues remain in owning repositories, with multi-repository task support. SQLite owns local operational execution state; GitHub owns shared task content and human edits. Use revision/ETag or observed content hash, idempotency keys, durable outbox and reconciliation. On mismatch, preserve both versions and block for resolution; never overwrite external edits. On outage, retain local intent as pending and disclose stale remote state. Requirement changes increment revision and invalidate dependent approvals. Delegations create linked tickets and bounded context snapshots carrying accepted decisions, rationale, unresolved questions, evidence and revision. Blocking ambiguity blocks advancement; configurable finite rounds escalate to a human; relevant decisions/results can be posted to the Issue by orchestrator.
+- `AgentResult.executionOutcome` records process/attempt execution (`succeeded|failed|cancelled|timed_out|interrupted`).
+- `AgentResult.evaluation.decision` records the agent's recommendation (`approved|changes_requested|blocked|needs_human_input|not_applicable`). An execution can succeed while recommending changes.
+- `TicketStatus` records operational workflow (`pending|assigned|in_progress|blocked|completed|cancelled`). A valid, complete UX review result with `executionOutcome=succeeded` and `decision=changes_requested` may complete its UX ticket and create a linked Product return ticket. A provider failure alone does not complete a ticket.
+- Human approval is a separate immutable approval record pinned to subject hash/revision and actor. Agent `approved` is never human approval and cannot satisfy a human gate.
 
-## TUI prototype
+Ticket System owns ticket/result records and validates transitions; Agent System defines the result and role contract but cannot mutate workflow; Workflow Engine determines transitions and gates from validated records; diagrams now annotate the same separation. Orchestrator alone commits transitions and executes GitHub operations.
 
-OpenTUI + Solid spike scaffold: `cd experiments/terminal-ui && npm install && npm start`. Installation/run not attempted because host Node is v24.22.1 and OpenTUI's runtime requirement in existing architecture notes is Node 26.4+. No multi-pane behaviors were validated. This is a runtime blocker, not evidence of API failure. Recommendation: conditional; validate on approved Node 26.4+ runtime before choosing OpenTUI. If adopting Node 26 is unacceptable, compare Ink under supported Node rather than selecting a runtime solely for a library.
+GitHub access modes: assisted is the proposed default and previews every Issue create/update before human confirmation. Supervised automatic mode may preauthorize named low-risk operation categories, while sensitive changes and scope changes remain human-gated. GitHub Project stays central; Issues remain in owning repositories, with multi-repository task support. SQLite owns local operational execution state; GitHub owns shared task content and human edits. Use revision/ETag or observed content hash, idempotency keys, durable outbox and reconciliation. On mismatch, preserve both versions and block for resolution; never overwrite external edits. On outage, retain local intent as pending and disclose stale remote state. Requirement changes increment revision and invalidate dependent approvals. Delegations create linked tickets and bounded context snapshots carrying accepted decisions, rationale, unresolved questions, evidence and revision. Blocking ambiguity blocks advancement; configurable finite rounds escalate to a human.
 
-## Codex CLI prototype
+## Evidence categories
 
-Host: Node v24.22.1; Codex CLI 0.179.0; `codex login status` reported logged in. `codex exec --help` documents `--json`, `--sandbox read-only`, `--cd`; resume help exposes session ID. The initial probe failed because `--ask-for-approval` is unsupported in this installed version. After removing it, invocation failed initializing in-process app-server due to read-only filesystem; no successful agent turn occurred. Probe: `./experiments/codex-provider/probe.sh` (fixture under experiment). Therefore only executable/version/auth status/help flags were validated. JSONL parsing, Zod schema, output schema, cwd observation, no-write behavior, session identity/resume, timeout, cancellation, process-tree cleanup and errors remain unvalidated. No permissions bypass used. Next safe step is rerun in a disposable writable fixture under Codex's `read-only` sandbox, not this source repository.
+### Documented capabilities
 
-Documented vs validated: CLI help locally documents read-only sandbox, cwd, JSON mode, resume. Only version and login status were behaviorally validated. Help visibility does not prove these execution capabilities work.
+- OpenTUI Core 0.9.19 declares a Node.js >=26.4.0 runtime and the prototype uses its imperative renderer and key-input API.
+- Codex CLI 0.179.0 help lists `exec --json`, `--sandbox read-only`, `--cd`, structured-output and session-related options. Help text proves only that the installed CLI documents those options.
+- The architecture specifications define independent execution outcome, agent evaluation, ticket status and human approval records, with the Orchestrator enforcing workflow gates.
 
-## Decisions / risks / blockers
+### Implemented in the spikes
 
-Pending owner decision: whether Node 26.4+ is acceptable for TUI development; GitHub authorization policy details/category list; conflict resolution UX; GitHub auth mechanism; round/time/cost defaults; supported OS/runtime matrix. TUI feature matrix and Codex execution matrix remain incomplete. No GitHub operations, external repository changes, commits, or production workflows were performed.
+- OpenTUI Core dashboard with fictional data, keyboard selection, ticket details, a real local confirm/cancel dialog, header accent toggle and quit handling. Nothing is sent externally. Resize support is not claimed.
+- Pinned OpenTUI dependencies with a lockfile and removed unused Solid/JSX configuration.
+- Codex experiment harness under `experiments/codex-provider`: TypeScript + Zod schemas for JSONL events and structured `AgentResult`, provider-error classification, malformed-output handling, stdout byte checks and a wall-clock guard. It runs against a copied disposable fixture with the requested Codex read-only sandbox. This is test code, not a production adapter; it does not implement session recovery or process-tree supervision.
 
-## Prioritized next phase backlog (after human review)
+### Effectively tested
 
-1. Decide supported Node/runtime policy and run OpenTUI interaction/resize/focus/confirmation/theme/exit checks or Ink comparison.
-2. Repeat Codex experiment on writable disposable fixture with read-only sandbox; implement parser/Zod harness and validate stdout/stderr, session resume, timeout/cancel and error cases.
-3. Approve GitHub assisted-mode confirmation UX and supervised-mode operation categories; specify revision/ETag conflict and offline reconciliation contract.
-4. Finalize versioned ticket/result/approval schemas and diagram consistency; define round budgets and invalidation impact policy.
-5. Only after review, plan production monorepo foundation using pnpm Workspaces and Turborepo. No MVP implementation started.
+**OpenTUI.** Node v26.15.1, Linux x64, workspace interactive PTY at 80×24; `@opentui/core` 0.9.19. `npm ci --offline --ignore-scripts` installed from the committed lockfile; `npm start` passed the runtime check and rendered. Down selection updated CER-012 → CER-013 and details. Enter opened a bordered dialog with explicit Enter/Esc actions; Esc cancelled and showed a cancellation footer message, while Enter confirmed and showed a distinct confirmation footer message. T changed the header background. Q exited and restored terminal modes; Ctrl-C also restored modes in an earlier run. Resize was **not tested** because the PTY interface did not expose a window-size change signal. Node emitted the expected experimental FFI warning.
+
+**Codex CLI.** Host Node v24.22.1; `codex-cli 0.179.0`; `codex login status` reported logged in. `codex exec --cd fixture --sandbox read-only --json ...` was attempted from the experiment; CLI emitted a read-only filesystem error initializing its in-process app-server before a turn. A second attempt used a disposable `HOME` under `/tmp` so startup could write outside the repository; CLI refused to create helper binaries because its `CODEX_HOME` was under system temp and rejected the directory as untrusted. No `--skip-git-repo-check`, approval bypass or relaxed sandbox was used. No successful model turn occurred; read-only enforcement against a running agent and fixture immutability were therefore **not tested**. The profile/auth state was not copied into the disposable home.
+
+The harness's four synthetic checks passed: JSONL good/malformed events; provider error and byte overflow; valid/invalid structured output; elapsed-time/output limit checks. `npm ci --ignore-scripts` installed exact-pinned packages; typecheck passed. After pinning Zod 4.6.7 to address the npm-reported advisory against 4.1.13, installation reported zero vulnerabilities. The harness does not establish successful Codex integration or exercise a live timeout.
+
+## Remaining limitations and decisions
+
+- OpenTUI resize behavior still needs a real terminal resize check; current evidence is from a PTY at one size only.
+- Codex cannot initialize in the supplied restricted environment while also keeping its project trust/read-only controls intact. Rerun only in an approved disposable runtime that supports normal Codex initialization; do not relax trust/sandbox controls.
+- Pending owner decisions: supported Node/runtime policy; GitHub authorization categories; conflict resolution UX; auth mechanism; default loop/time/cost budgets; supported OS/runtime matrix; persistence and recovery policy.
+
+## Recommendation
+
+The documentation and local TUI spike are substantially validated, but the Codex read-only execution experiment remains blocked and TUI resize remains unverified. Treat this PR as **not ready for merge** until the Codex result is either validated in a compatible disposable environment or explicitly accepted as a documented blocker by the PR reviewers. No GitHub operations, external repository changes, commits, merges or pushes were performed.

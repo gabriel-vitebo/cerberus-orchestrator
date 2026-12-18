@@ -43,6 +43,8 @@ Human plan approval pins requirement revision/hash, technical plan result, repos
 
 ## 4. Execution and validation
 
+Provider result axes remain separate from workflow and approval state. `executionOutcome=succeeded` with `evaluation.decision=changes_requested` is a successful review attempt: the review ticket may complete and a linked corrective ticket is created. `failed`, `timed_out`, or `interrupted` attempts cannot satisfy completion criteria; reconcile/retry or block. A `cancelled` ticket requires cancellation reconciliation. A `blocked` or `needs_human_input` evaluation blocks advancement. Agent `approved` is evidence only; `plan_approved` and other human gates require a separate current human approval record pinned to the required hashes/revisions.
+
 ```mermaid
 stateDiagram-v2
   [*] --> awaiting_plan_approval

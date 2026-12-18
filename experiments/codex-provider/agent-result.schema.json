@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": ["schemaVersion", "resultId", "ticketId", "requirementRevision", "contextSnapshotId", "executionOutcome", "evaluation"],
+  "properties": {
+    "schemaVersion": { "type": "string" }, "resultId": { "type": "string" }, "ticketId": { "type": "string" },
+    "requirementRevision": { "type": "integer", "minimum": 0 }, "contextSnapshotId": { "type": "string" },
+    "executionOutcome": { "enum": ["succeeded", "failed", "cancelled", "timed_out", "interrupted"] },
+    "evaluation": { "type": "object", "required": ["decision", "rationale", "summary"], "properties": {
+      "decision": { "enum": ["approved", "changes_requested", "blocked", "needs_human_input", "not_applicable"] },
+      "rationale": { "type": "string" }, "summary": { "type": "string" }
+    } }
+  }
+}

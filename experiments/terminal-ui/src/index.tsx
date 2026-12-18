@@ -33,13 +33,20 @@ columns.add(team); columns.add(queue); columns.add(activity); root.add(columns)
 const detail = panel(" TICKET DETAILS ")
 const detailText = new TextRenderable(renderer, { content: "CER-012  /  Define onboarding flow\n\nGoal       Define key steps and states in first-run experience.\nCriteria   Entry point, empty state, success path, accessibility notes.", fg: "#d8e0e8" })
 detail.add(detailText); root.add(detail)
-const footer = new TextRenderable(renderer, { content: "↑/↓ SELECT TICKET    ENTER PREVIEW CONFIRMATION    T THEME    Q QUIT", fg: "#8293a2" })
+const footer = new TextRenderable(renderer, { content: "↑/↓ SELECT    ENTER OPEN CONFIRMATION    T THEME    Q QUIT", fg: "#8293a2" })
 root.add(footer)
-const confirmation = new TextRenderable(renderer, { content: "", fg: "#f4bd66" }); root.add(confirmation)
+const confirmation = new BoxRenderable(renderer, { title: " CONFIRM PROPOSED ACTION ", border: true, borderStyle: "rounded", borderColor: "#f4bd66", backgroundColor: "#17212b", padding: 1, flexDirection: "column", gap: 1, position: "absolute", top: 8, left: "10%", width: "80%" })
+confirmation.visible = false
+const confirmationText = new TextRenderable(renderer, { content: "", fg: "#f4bd66" })
+confirmation.add(confirmationText)
+const confirmationChoice = new TextRenderable(renderer, { content: "Enter: confirm    Esc: cancel", fg: "#d8e0e8" })
+confirmation.add(confirmationChoice)
+root.add(confirmation)
 renderer.root.add(root)
 
 let selected = 0
 let showingConfirmation = false
+let lastDecision = "No external action has been requested."
 let amber = false
 function updateSelection() {
   ticketRows.forEach((row, index) => {
@@ -47,14 +54,31 @@ function updateSelection() {
     row.fg = index === selected ? "#77d4b5" : "#d8e0e8"
   })
   detailText.content = `${tickets[selected].id}  /  ${tickets[selected].title}\n\nOwner      ${tickets[selected].owner}\nGoal       Define key steps and states in first-run experience.\nCriteria   Entry point, empty state, success path, accessibility notes.`
+  confirmationText.content = `DEMO ONLY · Would propose a GitHub update for ${tickets[selected].id}. No network action is wired.`
 }
 renderer.keyInput.on("keypress", (key) => {
+  if (showingConfirmation) {
+    if (key.name === "enter" || key.name === "return") {
+      lastDecision = `Demo confirmed for ${tickets[selected].id}; no external action was sent.`
+      footer.content = lastDecision
+      showingConfirmation = false
+      confirmation.visible = false
+    } else if (key.name === "escape" || key.name === "q") {
+      lastDecision = `Demo cancelled for ${tickets[selected].id}; no external action was sent.`
+      footer.content = lastDecision
+      showingConfirmation = false
+      confirmation.visible = false
+    }
+    confirmationChoice.content = showingConfirmation ? "Enter: confirm    Esc: cancel" : lastDecision
+    return
+  }
   if (key.name === "q" || key.name === "escape") { renderer.destroy(); return }
   if (key.name === "up") selected = (selected + tickets.length - 1) % tickets.length
   else if (key.name === "down") selected = (selected + 1) % tickets.length
   else if (key.name === "enter" || key.name === "return") {
-    showingConfirmation = !showingConfirmation
-    confirmation.content = showingConfirmation ? "  DEMO ONLY  ·  Review proposed GitHub operation? Enter/Esc to dismiss. Nothing will be sent." : ""
+    showingConfirmation = true
+    confirmation.visible = true
+    confirmationChoice.content = "Enter: confirm    Esc: cancel"
   } else if (key.name === "t") {
     amber = !amber
     header.backgroundColor = amber ? "#352817" : "#17212b"

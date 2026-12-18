@@ -10,6 +10,8 @@ Input is a ticket envelope: ticket/revision IDs, curated context snapshot and ha
 
 An agent cannot write tickets, change GitHub, change workflow state, grant tools, or self-approve. It can return findings, questions, artifacts, and a delegation proposal. Tool execution is mediated by the provider sandbox/policy and orchestrator; capability declarations are not treated as proof that a provider enforces them.
 
+The result's `executionOutcome` describes the provider attempt; `evaluation.decision` describes the agent's recommendation. Neither field is `TicketStatus`, and neither creates human approval. A successful review may recommend `changes_requested`; the orchestrator can complete that review ticket and create a linked return ticket. The Workflow Engine alone evaluates current human approval records at human gates.
+
 ## 2. Role boundaries
 
 | Role | Owns | Must not decide/do |

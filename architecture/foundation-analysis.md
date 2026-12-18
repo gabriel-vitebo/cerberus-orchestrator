@@ -1,7 +1,7 @@
 # Foundation Analysis and Decision Register
 
 **Status:** Review draft, 2026-12-18  
-**Inputs:** `technical-foundation.md`, `fundacao-tecnica.md`  
+**Inputs:** `architecture/technical-foundation.md`, `architecture/fundacao-tecnica.md`
 **Scope:** Analysis only; existing open decisions are retained.
 
 ## Findings

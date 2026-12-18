@@ -17,3 +17,7 @@ stateDiagram-v2
     Immutable terminal record.
     Rework creates linked ticket.
   end note
+  note right of in_progress
+    executionOutcome and evaluation.decision live on AgentResult,
+    not in TicketStatus. Human approval is a separate record.
+  end note

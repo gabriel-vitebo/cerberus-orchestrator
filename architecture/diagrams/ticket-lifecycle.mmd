@@ -1,0 +1,19 @@
+stateDiagram-v2
+  [*] --> pending
+  pending --> assigned: orchestrator assigns
+  assigned --> in_progress: provider starts
+  assigned --> blocked: prerequisite unavailable
+  in_progress --> completed: valid result and criteria pass
+  in_progress --> blocked: blocker, human input, retry exhaustion
+  in_progress --> cancelled: cancellation reconciled
+  pending --> cancelled: cancel
+  assigned --> cancelled: cancel
+  blocked --> assigned: reassign after resolution
+  blocked --> in_progress: resume same assignment
+  blocked --> cancelled: cancel
+  completed --> [*]
+  cancelled --> [*]
+  note right of completed
+    Immutable terminal record.
+    Rework creates linked ticket.
+  end note

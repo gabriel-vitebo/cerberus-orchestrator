@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant A as Product agent
+  participant O as Orchestrator
+  participant DB as Ticket/context store
+  participant U as UX agent
+  A->>O: DelegationRequest(targetRole, facts, criteria)
+  O->>O: Validate workflow, role, revision, permissions, DAG
+  alt invalid
+    O-->>A: Rejected request with reason
+  else valid
+    O->>DB: Persist child ticket + curated snapshot + audit event
+    O->>U: Dispatch ticket and context hash
+    U-->>O: AgentResult + findings/questions
+    O->>O: Validate schema/evidence and classify decision
+    alt changes requested
+      O->>DB: Complete UX ticket; create return ticket to Product
+      O-->>A: Return ticket with only relevant findings and accepted facts
+    else approved
+      O->>DB: Persist result and transition
+      O-->>A: UX result reference and gate progress
+    end
+  end

@@ -961,5 +961,23 @@ A fundação estará pronta para implementação quando:
 -   As decisões em aberto que bloqueiam a primeira fase de implementação
     estiverem resolvidas.
 
+## 21. Especificações arquiteturais (rascunho para revisão)
+
+Os contratos detalhados são mantidos em `architecture/specifications/`:
+Ticket System, Agent System, Provider System, Workflow Engine e Technical
+Prototype Plan. Os diagramas de arquitetura ficam em
+`architecture/diagrams/`. Esses documentos detalham a fundação sem
+aprovar suas decisões pendentes. Declarações de capacidade dos
+provedores variam por versão e devem ser validadas novamente contra as
+versões de CLI fixadas.
+
+As especificações estabelecem identidade e histórico imutáveis de
+tickets, fixação das revisões de requisitos e contexto, transferência de
+contexto curada, transições controladas pelo orquestrador, conclusão
+baseada em evidências, modos explícitos de análise e execução do
+Developer, negociação conservadora de capacidades de provedores e
+invalidação de aprovações quando mudanças relevantes ocorrerem.
+Consulte as especificações para decisões pendentes e restrições.
+
 Até lá, este documento deve ser tratado como a fundação técnica em
 evolução e atualizado à medida que as decisões forem validadas.

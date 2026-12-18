@@ -1,0 +1,19 @@
+flowchart TD
+  Start[Human idea] --> Product[Product defines scope and criteria]
+  Product --> UX[UX review]
+  UX -->|changes requested| Product
+  UX -->|approved| DevAnalysis[Developer read-only analysis]
+  DevAnalysis -->|ambiguity| Product
+  DevAnalysis --> Docs[Documentation impact]
+  Docs --> Gate{Deterministic Refinement Gate}
+  Gate -->|failed| Product
+  Gate -->|passed| HumanPlan[Human approves pinned plan]
+  HumanPlan --> Exec[Developer execution in isolated worktree]
+  Exec --> Review[Independent Code Review]
+  Review -->|changes requested| Exec
+  Review -->|approved| PO[PO validates behavior]
+  PO -->|failed| Exec
+  PO -->|accepted| Final[Human final review and merge]
+  Final -->|merged state observed| Done[Issue and Project reconciled]
+  Exec -->|block/cancel/interruption| Recover[Reconcile; resume or human intervention]
+  Recover --> Exec

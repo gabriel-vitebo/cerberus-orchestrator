@@ -900,5 +900,21 @@ The foundation is ready for implementation when:
 -   Permission boundaries and human approval gates are explicit.
 -   Open decisions blocking the first implementation phase are resolved.
 
+## 21. Architecture specifications (review draft)
+
+Detailed contracts are maintained in `architecture/specifications/`:
+Ticket System, Agent System, Provider System, Workflow Engine, and
+Technical Prototype Plan. Architecture diagrams are maintained in
+`architecture/diagrams/`. These documents refine the foundation without
+approving its outstanding decisions. Provider capability statements are
+version-sensitive and must be revalidated against pinned CLI releases.
+
+The specifications establish immutable ticket identity and history,
+requirement/context revision pinning, curated context transfer,
+orchestrator-owned state transitions, evidence-backed completion,
+explicit Developer analysis/execution modes, conservative provider
+capability negotiation, and approval invalidation on relevant changes.
+See the specifications for pending decisions and constraints.
+
 Until then, this document should be treated as the working technical
 foundation and updated as decisions are validated.

@@ -1,0 +1,22 @@
+flowchart LR
+  Human[Human operator] --> TUI[Terminal UI / CLI]
+  TUI --> Core[Application core]
+  Core --> WF[Workflow engine]
+  Core --> Coord[Ticket and agent coordinator]
+  Core --> Approvals[Approval manager]
+  WF --> Coord
+  Coord --> Tickets[(SQLite operational state)]
+  Coord --> Context[Versioned context builder]
+  Context --> Adapter[Provider adapter boundary]
+  Adapter --> Codex[Codex CLI]
+  Adapter --> Claude[Claude Code CLI]
+  Adapter --> Gemini[Gemini CLI]
+  Adapter -. optional distinct adapter .-> Ollama[Ollama local API/runtime]
+  Core --> GH[GitHub integration / outbox]
+  GH --> Issues[Issues]
+  GH --> Projects[Central Project]
+  GH --> PR[Pull requests]
+  Core --> Exec[Execution boundary]
+  Exec --> WT[Isolated Git worktree]
+  Tickets --> Audit[Append-only event history]
+  GH -. canonical task record .-> Issues
